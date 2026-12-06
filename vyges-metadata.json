@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:27Z",
-  "updated": "2026-04-19T06:12:27Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -54,7 +54,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 32,
+      "width": 109,
       "description": "TileLink host-to-device interface"
     },
     {
@@ -62,32 +62,114 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 32,
+      "width": 66,
       "description": "TileLink device-to-host interface"
-    },
-    {
-      "type": "output",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "reg2hw",
-      "width": 242,
-      "description": "Register-to-hardware interface for pattern generation control"
-    },
-    {
-      "type": "input",
-      "direction": "input",
-      "protocol": "custom",
-      "port": "hw2reg",
-      "width": 4,
-      "description": "Hardware-to-register interface for pattern generation status"
     },
     {
       "type": "interrupt",
       "direction": "output",
-      "protocol": "custom",
-      "port": "intg_err_o",
+      "protocol": "level",
+      "port": "intr_done_ch0_o",
       "width": 1,
-      "description": "Integrity error output signal"
+      "description": "raise if pattern generation on Channel 0 is complete (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_done_ch1_o",
+      "width": 1,
+      "description": "raise if pattern generation on Channel 1 is complete (event interrupt)"
+    },
+    {
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: fatal_fault",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "pda0_tx",
+      "type": "io",
+      "direction": "output",
+      "description": "Serial output data bit for pattern generation on Channel 0",
+      "signals": [
+        {
+          "name": "cio_pda0_tx_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_pda0_tx_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "pcl0_tx",
+      "type": "io",
+      "direction": "output",
+      "description": "Clock corresponding to pattern data on Channel 0",
+      "signals": [
+        {
+          "name": "cio_pcl0_tx_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_pcl0_tx_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "pda1_tx",
+      "type": "io",
+      "direction": "output",
+      "description": "Serial output data bit for pattern generation on Channel 1",
+      "signals": [
+        {
+          "name": "cio_pda1_tx_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_pda1_tx_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "pcl1_tx",
+      "type": "io",
+      "direction": "output",
+      "description": "Clock corresponding to pattern data on Channel 1",
+      "signals": [
+        {
+          "name": "cio_pcl1_tx_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_pcl1_tx_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
     }
   ],
   "parameters": [
@@ -137,34 +219,19 @@
   },
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Ultra-Lite protocol package"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:assert"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Primitive assertion library for OpenTitan"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive register write enable checker"
-    },
-    {
-      "name": "tlul_adapter_reg",
-      "type": "core",
-      "description": "TileLink register adapter"
-    },
-    {
-      "name": "pattgen_ctrl_pkg",
-      "type": "library",
-      "description": "Pattern generator control package"
-    },
-    {
-      "name": "pattgen_reg_pkg",
-      "type": "library",
-      "description": "Pattern generator register package"
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
     }
   ],
   "test": {
@@ -540,5 +607,24 @@
         }
       ]
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/pattgen_reg_pkg.sv",
+        "rtl/pattgen_reg_top.sv",
+        "rtl/pattgen_ctrl_pkg.sv",
+        "rtl/pattgen_core.sv",
+        "rtl/pattgen_chan.sv",
+        "rtl/pattgen.sv"
+      ],
+      "depends": [
+        "lowrisc:prim:assert",
+        "opentitan-prim",
+        "opentitan-tlul"
+      ]
+    }
+  },
+  "top_module": "pattgen"
 }
